@@ -1,0 +1,35 @@
+# ============ Виртуальное окружение ============
+venv/
+.venv/
+env/
+
+# ============ Данные (кэш скачивания, скрипт качает сам) ============
+credit-g.csv
+
+# ============ Артефакты запуска ============
+# логи обучения CatBoost
+catboost_info/
+# база данных Prometheus (TSDB + query log)
+prometheus-data/
+prometheus-queries.active
+# HTML-отчёты evidently — если не хотите коммитить отчёты, раскомментируйте:
+# reports/
+
+# ============ IDE / редакторы ============
+.idea/
+.vscode/
+*.iml
+
+# ============ Python ============
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ipynb_checkpoints/
+
+# ============ ОС ============
+.DS_Store
+Thumbs.db
+
+*.png

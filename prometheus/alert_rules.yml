@@ -1,0 +1,39 @@
+groups:
+  - name: credit_model_monitoring
+    rules:
+      # Основной алерт: текущий production F1 упал ниже порога
+      - alert: LowF1Score
+        expr: model_f1_score{model="catboost_credit_g"} < 0.70
+        for: 5m
+        labels:
+          severity: warning
+          team: data
+        annotations:
+          summary: "F1 кредитной модели упал ниже 0.70"
+          description: >
+            Текущий F1 = {{ $value | printf "%.4f" }}.
+            Возможно, в данных появился дрифт — проверьте отчёт evidently.
+
+      # Критический алерт: сильная деградация
+      - alert: ModelF1Critical
+        expr: model_f1_score{model="catboost_credit_g"} < 0.50
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Критическое падение F1 (< 0.50)"
+          description: "F1 = {{ $value | printf \"%.4f\" }}. Требуется срочный перетренинг/проверка."
+
+      # Алерт на дрифт: текущий F1 упал более чем на 15% относительно эталона
+      - alert: F1DriftDetected
+        expr: >
+          model_f1_score{model="catboost_credit_g"}
+            < model_f1_score_baseline{model="catboost_credit_g"} * 0.85
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Обнаружен дрейф: F1 упал более чем на 15% от эталона"
+          description: >
+            Текущий F1 = {{ $value | printf "%.4f" }}. Проверьте отчёт evidently
+            (reports/drift_report.html) — вероятно, concept drift в данных.
